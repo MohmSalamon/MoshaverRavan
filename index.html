@@ -395,6 +395,11 @@ body.locked #loginOverlay{display:flex;}
 .login-actions .btn:first-child{flex:1.5;}
 .login-error{color:var(--danger);font-size:12.5px;text-align:center;margin-top:10px;display:none;}
 .login-error.show{display:block;}
+/* نمایش/پنهان‌کردن رمز */
+.pw-wrap{position:relative;display:block;width:100%;}
+.pw-wrap > input{padding-left:62px !important;}
+.pw-eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);border:1px solid var(--tint-line);background:var(--tint);color:var(--teal-dark);border-radius:8px;font-size:12px;font-weight:700;padding:5px 10px;cursor:pointer;font-family:inherit;line-height:1.2;}
+.pw-eye[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal);}
 
 #exitConfirmOverlay{display:none;position:fixed;inset:0;background:rgba(15,30,29,.55);z-index:600;align-items:center;justify-content:center;padding:24px;}
 #exitConfirmOverlay.show{display:flex;}
@@ -416,9 +421,9 @@ body.locked #loginOverlay{display:flex;}
 .net-pill.net-off{background:#fdecea;color:var(--danger);}
 .head-date .net-pill{margin-top:6px;background:rgba(255,255,255,.16);color:#fff;}
 .head-date .net-pill.net-off{background:rgba(179,69,63,.35);color:#fff;}
-.theme-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:8px;}
+.theme-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:6px;}
 .theme-swatch{
-  border:2px solid transparent;border-radius:12px;padding:6px 4px 8px;
+  border:2px solid transparent;border-radius:12px;padding:5px 2px 6px;
   background:#fbfcfc;cursor:pointer;text-align:center;
 }
 .theme-swatch{position:relative;transition:transform .12s ease,box-shadow .12s ease,background .12s ease;}
@@ -816,10 +821,13 @@ body.locked #loginOverlay{display:flex;}
   <!-- ===================== TAB 4: SETTINGS ===================== -->
   <section class="tab" id="tab-settings">
 
-    <div class="card" id="myAccountCard" style="margin-bottom:14px">
-      <h2>🔑 حساب من</h2>
-      <p class="hint" id="myAccountText"></p>
-      <button class="btn" id="myAccountPwBtn" onclick="openChangePw()">🔑 تغییر رمز من</button>
+    <div class="card" id="myAccountCard" style="margin-bottom:12px;padding:10px 14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div id="myAccountText" style="font-size:12.5px;color:var(--muted);flex:1;min-width:0;line-height:1.7"></div>
+        <button class="btn small" id="myAccountPwBtn" style="width:auto;margin:0;padding:5px 12px;font-size:12.5px;white-space:nowrap" onclick="openChangePw()">🔑 تغییر رمز</button>
+      </div>
+      <div style="margin-top:8px;font-size:13px;font-weight:700">🎨 تم رنگی <span style="font-weight:400;font-size:11.5px;color:var(--muted)">(فقط روی همین گوشی)</span></div>
+      <div class="theme-grid" id="themeGrid"></div>
     </div>
 
     <div class="report-tabs" style="margin-bottom:14px">
@@ -867,17 +875,7 @@ body.locked #loginOverlay{display:flex;}
     </div>
 
     <div id="settingsGroupClinics" style="display:none">
-    <div class="card">
-      <h2>🎨 تم رنگی</h2>
-      <p class="hint">این تنظیم فقط روی همین گوشی اعمال می‌شود؛ هرکدام از ۴ نفر می‌توانند تم دلخواه خودشان را جداگانه انتخاب کنند.</p>
-      <div class="theme-grid" id="themeGrid"></div>
-      <div class="theme-preview" id="themePreview">
-        <div class="tp-head"><span>🎨 پیش‌نمایش زندهٔ تم</span><span style="font-size:12px;font-weight:400">نوبت‌دهی کلینیک</span></div>
-        <div class="tp-body"><span class="tp-btn">دکمهٔ اصلی</span><span class="tp-chip">برچسب</span><span class="tp-acc">رنگ مکمل</span></div>
-      </div>
-    </div>
-
-    <div class="card">
+        <div class="card">
       <h2>🏥 اطلاعات کلینیک‌ها و ساعت کاری</h2>
       <label>عنوان برنامه (بالای صفحه)</label>
       <input type="text" id="setAppTitle" placeholder="نوبت‌دهی کلینیک مشاوره">
@@ -1170,7 +1168,7 @@ function escAttr(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/
 function therapistChip(a){
   if(!a) return '';
   return a.therapist
-    ? `<span class="th-chip">👨‍⚕️ ${a.therapist}</span>`
+    ? `<span class="th-chip">👨‍⚕️ ${escHtml(a.therapist)}</span>`
     : `<span class="th-chip none">👨‍⚕️ درمانگر: انتخاب نشده</span>`;
 }
 migrateClinicsShape();
@@ -1221,7 +1219,17 @@ function scopedRequests(list){ return scopedBy(list, r=>r.therapist||''); }
 function phoneKey(p){
   return String(p||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(-10);
 }
-function escHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+/* متن‌هایی که از بیرون می‌آیند (ربات‌ها: هر کسی می‌تواند هر نامی بفرستد): نویسه‌هایی که می‌توانند HTML/جاوااسکریپت تزریق کنند حذف می‌شود */
+function safeText(s){ return String(s==null?'':s).replace(/[\u0000-\u001f\u007f<>"'`\\&{}]/g,' ').replace(/\s+/g,' ').trim().slice(0,120); }
+function cleanRequest(r){ return Object.assign({}, r, { name:safeText(r.name), phone:safeText(r.phone), clinic:safeText(r.clinic), therapist:safeText(r.therapist) }); }
+function sanitizeLoadedData(){
+  clients.forEach(c=>{ c.name = safeText(c.name); c.phone = safeText(c.phone); });
+  appts.forEach(a=>{ a.name = safeText(a.name); a.phone = safeText(a.phone); });
+  sessionNotes.forEach(n=>{ n.clientName = safeText(n.clientName); n.phone = safeText(n.phone); });
+  screenings.forEach(s=>{ s.name = safeText(s.name); s.phone = safeText(s.phone); });
+  bookingRequests = bookingRequests.map(cleanRequest); bookingRequestsBale = bookingRequestsBale.map(cleanRequest);
+}
 function nl2br(s){ return escHtml(s).replace(/\n/g,'<br>'); }
 /* notes are linked to a client by their own stored data first, so they never "disappear" when an appointment was deleted */
 function noteApptOf(s){ return appts.find(x=>x.id===s.apptId) || null; }
@@ -1403,6 +1411,7 @@ function renderUsersList(){
     others.forEach(x=>{ html += userRowHtml(x.u, x.i, x.u.therapist ? '⚠️ درمانگرِ حذف‌شده از فهرست: '+escHtml(x.u.therapist) : ''); });
   }
   wrap.innerHTML = html;
+  attachPwToggles(wrap);
   renderTherapistAccountStatus();
 }
 function readUsersFromDOM(){
@@ -1492,14 +1501,14 @@ function apptToRow(a){
            dur:a.dur, fee:a.fee, note:a.note||'', done:!!a.done, gcal_event_id:a.gcalEventId||null, therapist:a.therapist||'' };
 }
 function rowToAppt(r){
-  return { id:r.id, code:r.code, name:r.name, phone:r.phone, clinic:r.clinic, date:r.date, time:r.time,
+  return { id:r.id, code:r.code, name:safeText(r.name), phone:safeText(r.phone), clinic:r.clinic, date:r.date, time:r.time,
            dur:r.dur, fee:r.fee, note:r.note||'', done:!!r.done, gcalEventId:r.gcal_event_id||null, therapist:r.therapist||'' };
 }
 function clientToRow(c){
   return { phone:c.phone, code:c.code, name:c.name||'', tg_chat_id:c.tgChatId||null, bale_chat_id:c.baleChatId||null };
 }
 function rowToClient(r){
-  return { phone:r.phone, code:r.code, name:r.name||'', tgChatId:r.tg_chat_id||'', baleChatId:r.bale_chat_id||'' };
+  return { phone:safeText(r.phone), code:r.code, name:safeText(r.name||''), tgChatId:r.tg_chat_id||'', baleChatId:r.bale_chat_id||'' };
 }
 function generateClientCode(){
   // timestamp+random based so multiple devices creating a client at the same moment never collide
@@ -1537,7 +1546,7 @@ function sessionNoteToRow(s){
            client_code:s.clientCode||null, therapist:s.therapist||'', clinic:s.clinic||'', form:s.form||null };
 }
 function rowToSessionNote(r){
-  return { id:r.id, apptId:r.appt_id, phone:r.phone, clientName:r.client_name||'', date:r.date,
+  return { id:r.id, apptId:r.appt_id, phone:safeText(r.phone), clientName:safeText(r.client_name||''), date:r.date,
            summary:r.summary||'', diagnosis:r.diagnosis||'', progress:r.progress||0,
            clientSat:r.client_sat||null, therapistSat:r.therapist_sat||null, note:r.note||'',
            clientCode:r.client_code||'', therapist:r.therapist||'', clinic:r.clinic||'', form:r.form||null };
@@ -1612,7 +1621,7 @@ async function pullBookingRequests(){
   if(!supa) return;
   const { data, error } = await supa.from('booking_requests').select('*').eq('status','pending').order('created_at',{ascending:true});
   if(error || !data) return;
-  bookingRequests = data;
+  bookingRequests = data.map(cleanRequest);
   LS.set('bookingRequests', bookingRequests);
   renderBookingRequests();
 }
@@ -1620,7 +1629,7 @@ async function pullBookingRequestsBale(){
   if(!supa) return;
   const { data, error } = await supa.from('bale_booking_requests').select('*').eq('status','pending').order('created_at',{ascending:true});
   if(error || !data) return; // table missing/not created yet → silently skip, tab just stays empty
-  bookingRequestsBale = data;
+  bookingRequestsBale = data.map(cleanRequest);
   LS.set('bookingRequestsBale', bookingRequestsBale);
   renderBookingRequestsBale();
 }
@@ -1642,12 +1651,12 @@ function renderBookingRequestsGroup(list, cardId, wrapId, countId, badgeId, acce
     const conflict = checkConflict(r.clinic, r.date, r.time, 50, null, r.therapist);
     return `<div class="appt ${conflict?'conflict':''}">
       <div class="appt-top">
-        <div class="appt-name">${r.name||'—'}</div>
+        <div class="appt-name">${escHtml(r.name||'—')}</div>
         <div class="appt-time">${r.time}</div>
       </div>
       <div class="appt-meta">
-        <span>📞 ${r.phone||'—'}</span>
-        <span>🏥 ${r.clinic}</span>
+        <span>📞 ${escHtml(r.phone||'—')}</span>
+        <span>🏥 ${escHtml(r.clinic)}</span>
         ${therapistChip(r)}
         <span>📅 ${formatFaDate(r.date)} (${weekdayName(r.date)})</span>
       </div>
@@ -1780,16 +1789,16 @@ function renderReminderLog(){
       <div class="appt-top">
         <label style="display:flex;align-items:center;gap:8px;flex:1;cursor:pointer">
           <input type="checkbox" class="rl-check" data-id="${e.id}" style="width:18px;height:18px;flex-shrink:0">
-          <span class="appt-name">${e.client_name||'—'}</span>
+          <span class="appt-name">${escHtml(e.client_name||'—')}</span>
         </label>
         <div class="appt-time" style="background:${ok?'var(--ok)':'var(--danger)'}">${e.status}</div>
       </div>
       <div class="appt-meta">
         <span>${chIcons[e.channel]||e.channel}</span>
-        ${(()=>{ const ap = appts.find(x=>x.id===e.appt_id); return ap && ap.therapist ? `<span>👨‍⚕️ ${ap.therapist}</span>` : ''; })()}
+        ${(()=>{ const ap = appts.find(x=>x.id===e.appt_id); return ap && ap.therapist ? `<span>👨‍⚕️ ${escHtml(ap.therapist)}</span>` : ''; })()}
         <span>🕒 ${timeStr}</span>
       </div>
-      ${e.detail? `<div class="appt-meta"><span>📝 ${e.detail}</span></div>`:''}
+      ${e.detail? `<div class="appt-meta"><span>📝 ${escHtml(e.detail)}</span></div>`:''}
       <div class="appt-actions">
         <button class="del" onclick="deleteReminderLogEntry('${e.id}')">حذف</button>
       </div>
@@ -1942,8 +1951,8 @@ function updateAccountUi(){
   if(txt){
     const me = (typeof getMe === 'function') ? getMe() : null;
     txt.textContent = secure
-      ? ('کاربر: ' + ((me && me.name) || currentUser.name) + ' — نام کاربری: ' + currentUser.username + ' — ورود امن (Supabase)')
-      : 'ورود امن فعال نیست (به سرور وصل نیستید). برای تغییر رمز، از صفحهٔ ورود «اتصال به سرور» را انجام دهید و با حساب Supabase وارد شوید.';
+      ? ('🔑 حساب من: ' + ((me && me.name) || currentUser.name) + ' (' + currentUser.username + ') · 🔒 ورود امن')
+      : '⚠️ به سرور وصل نیستید؛ برای تغییر رمز ابتدا «اتصال به سرور» را از صفحهٔ ورود انجام دهید.';
   }
   if(cardBtn) cardBtn.disabled = !secure;
 }
@@ -1960,7 +1969,19 @@ function connectFromLogin(){
   location.reload();
 }
 /* اطلاعات حساس بیمارانی که روی این دستگاه ذخیره شده (کش) پاک شود */
-function wipeLocalData(){ LOCAL_SENSITIVE_KEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); }
+function wipeLocalData(keepPending){
+  let keep = [];
+  // شرح‌های درمانی که هنوز به سرور نرسیده‌اند (آفلاین نوشته شده‌اند) فقط در شروع برنامه نگه داشته می‌شوند تا گم نشوند
+  if(keepPending){ try{ keep = (JSON.parse(localStorage.getItem('sessionNotes') || '[]') || []).filter(n=>n && n._pending); }catch(e){ keep = []; } }
+  LOCAL_SENSITIVE_KEYS.forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+  if(keep.length){ try{ localStorage.setItem('sessionNotes', JSON.stringify(keep)); }catch(e){} }
+}
+/* اگر کسی وارد نشده باشد، اطلاعات مراجعینِ مانده از نشست قبلی نباید روی دستگاه یا در حافظهٔ برنامه بماند */
+function dropCachedPatientData(){
+  wipeLocalData(true);
+  clients = []; appts = []; screenings = []; settlements = []; bookingRequests = []; bookingRequestsBale = []; reminderLog = [];
+  sessionNotes = LS.get('sessionNotes', []);
+}
 function handleForcedSignOut(){ wipeLocalData(); try{ sessionStorage.removeItem('session'); }catch(e){} location.reload(); }
 
 function idleLimitMs(){ return window.__IDLE_MS || IDLE_LOGOUT_MIN * 60000; }
@@ -2037,11 +2058,14 @@ function initSupabase(){
       authSession = data.session;
       const ok = await afterSignIn();
       if(!ok){ try{ await supa.auth.signOut(); }catch(e){} }
+    } else {
+      dropCachedPatientData();            // بدون نشست معتبر، داده‌های مراجعین روی این دستگاه نگه‌داری نمی‌شود
     }
   }).catch(()=>{});
 }
 
 async function tryLogin(){
+  pwHideAll();
   if(!AUTH_MODE) return tryLoginLocal();
   const username = document.getElementById('loginUser').value.trim().toLowerCase();
   const pass = document.getElementById('loginPass').value;
@@ -2068,13 +2092,48 @@ async function tryLogin(){
   if(!ok){ try{ await supa.auth.signOut(); }catch(e){} }
 }
 
+/* ---------- نمایش رمز هنگام تایپ (فقط به درخواست کاربر) ----------
+   کنار هر فیلد رمز یک دکمهٔ «نمایش/پنهان» است. رمز خودکار بعد از چند ثانیه، با بستن پنجره، با ورود، یا با رفتن به پس‌زمینه دوباره پنهان می‌شود. */
+const PW_REVEAL_MS = 8000;
+function pwRevealMs(){ return window.__PW_REVEAL_MS || PW_REVEAL_MS; }
+function pwSet(inp, btn, show){
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? 'پنهان' : 'نمایش';
+  btn.setAttribute('aria-pressed', String(show));
+  btn.setAttribute('aria-label', show ? 'پنهان کردن رمز' : 'نمایش رمز');
+  clearTimeout(inp._pwTimer);
+  if(show) inp._pwTimer = setTimeout(()=>pwSet(inp, btn, false), pwRevealMs());
+}
+function attachPwToggles(root){
+  (root || document).querySelectorAll('input[type="password"]').forEach(inp=>{
+    if(inp.dataset.pw) return;
+    inp.dataset.pw = '1';
+    const wrap = document.createElement('div'); wrap.className = 'pw-wrap';
+    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'pw-eye'; btn.textContent = 'نمایش';
+    btn.setAttribute('aria-label', 'نمایش رمز'); btn.setAttribute('aria-pressed', 'false');
+    btn.addEventListener('mousedown', e=>e.preventDefault());                       // مکان‌نما در فیلد می‌ماند
+    btn.addEventListener('click', ()=>pwSet(inp, btn, inp.type === 'password'));
+    wrap.appendChild(btn);
+  });
+}
+function pwHideAll(){
+  document.querySelectorAll('.pw-wrap').forEach(w=>{
+    const inp = w.querySelector('input'), btn = w.querySelector('.pw-eye');
+    if(inp && btn && inp.dataset.pw && inp.type === 'text') pwSet(inp, btn, false);
+  });
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) pwHideAll(); });
+
 /* هر کاربر رمز خودش را عوض می‌کند (بعد از گرفتن رمز موقت از مدیر) */
 function openChangePw(){
+  pwHideAll();
   ['cpCur','cpNew','cpNew2'].forEach(id=>{ document.getElementById(id).value = ''; });
   document.getElementById('cpMsg').classList.remove('show');
   document.getElementById('changePwOverlay').classList.add('show');
 }
-function closeChangePw(){ document.getElementById('changePwOverlay').classList.remove('show'); }
+function closeChangePw(){ pwHideAll(); document.getElementById('changePwOverlay').classList.remove('show'); }
 function cpError(msg){ const m = document.getElementById('cpMsg'); m.textContent = msg; m.classList.add('show'); }
 async function changeMyPassword(){
   if(!AUTH_MODE || !supa || !currentUser) return;
@@ -2092,7 +2151,7 @@ async function changeMyPassword(){
     if(up.error){ cpError('تغییر رمز انجام نشد: ' + up.error.message); return; }
     closeChangePw(); toast('✅ رمز شما تغییر کرد');
   }catch(e){ cpError('ارتباط با سرور برقرار نشد'); }
-  finally{ btn.disabled = false; ['cpCur','cpNew','cpNew2'].forEach(id=>{ document.getElementById(id).value = ''; }); }
+  finally{ btn.disabled = false; pwHideAll(); ['cpCur','cpNew','cpNew2'].forEach(id=>{ document.getElementById(id).value = ''; }); }
 }
 async function logout(force){
   if(AUTH_MODE && force !== true){
@@ -2289,8 +2348,8 @@ function renderClientsManagement(){
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
         <input type="checkbox" class="cl-check" data-code="${c.code}" style="width:18px;height:18px;flex-shrink:0">
         <div style="flex:1">
-          <div style="font-weight:700;font-size:13.5px">${c.name||'(بدون نام)'}</div>
-          <div class="hint" style="margin:2px 0 0">${c.phone} · کد: ${c.code} · ${faDigits(apptCount)} نوبت</div>
+          <div style="font-weight:700;font-size:13.5px">${escHtml(c.name||'(بدون نام)')}</div>
+          <div class="hint" style="margin:2px 0 0">${escHtml(c.phone)} · کد: ${escHtml(c.code)} · ${faDigits(apptCount)} نوبت</div>
         </div>
       </label>
       <button class="btn ghost small" style="margin-top:8px" onclick="deleteClientRecord('${c.code}')">حذف این مراجع</button>
@@ -2420,7 +2479,7 @@ function subscribeRealtime(){
         bookingRequests = bookingRequests.filter(r=>r.id !== payload.old.id);
       }else if(payload.new && payload.new.status==='pending'){
         const idx = bookingRequests.findIndex(x=>x.id===payload.new.id);
-        if(idx>=0) bookingRequests[idx]=payload.new; else bookingRequests.push(payload.new);
+        if(idx>=0) bookingRequests[idx]=cleanRequest(payload.new); else bookingRequests.push(cleanRequest(payload.new));
         if(idx<0) toast('📥 یک درخواست نوبت جدید از تلگرام رسید');
       }
       LS.set('bookingRequests', bookingRequests);
@@ -2434,7 +2493,7 @@ function subscribeRealtime(){
         bookingRequestsBale = bookingRequestsBale.filter(r=>r.id !== payload.old.id);
       }else if(payload.new && payload.new.status==='pending'){
         const idx = bookingRequestsBale.findIndex(x=>x.id===payload.new.id);
-        if(idx>=0) bookingRequestsBale[idx]=payload.new; else bookingRequestsBale.push(payload.new);
+        if(idx>=0) bookingRequestsBale[idx]=cleanRequest(payload.new); else bookingRequestsBale.push(cleanRequest(payload.new));
         if(idx<0) toast('📥 یک درخواست نوبت جدید از بله رسید');
       }
       LS.set('bookingRequestsBale', bookingRequestsBale);
@@ -2692,12 +2751,12 @@ function fillTherapistSelects(){
   if(typeof renderTherapistBusy==='function') renderTherapistBusy();
 }
 function fillClinicSelects(){
-  const plainOpts = settings.clinics.map(c=>`<option value="${c.name}">${c.name}</option>`).join('');
+  const plainOpts = settings.clinics.map(c=>`<option value="${escAttr(c.name)}">${escHtml(c.name)}</option>`).join('');
   const fClinicEl = document.getElementById('fClinic');
   const prevClinic = fClinicEl.value;
   fClinicEl.innerHTML = plainOpts;
   if(prevClinic && settings.clinics.some(c=>c.name===prevClinic)) fClinicEl.value = prevClinic; // don't reset the choice mid-form when a realtime refresh lands
-  const filOpts = settings.clinics.map(c=>`<option value="${c.name}">🏥 ${c.name}</option>`).join('');
+  const filOpts = settings.clinics.map(c=>`<option value="${escAttr(c.name)}">🏥 ${escHtml(c.name)}</option>`).join('');
   const prevFil = document.getElementById('filClinic').value;
   document.getElementById('filClinic').innerHTML = '<option value="">🏥 همه</option>' + filOpts;
   if(prevFil && settings.clinics.some(c=>c.name===prevFil)) document.getElementById('filClinic').value = prevFil;
@@ -2713,7 +2772,7 @@ function fillClinicSettingInputs(){
   const wrap = document.getElementById('clinicInputs');
   wrap.innerHTML = settings.clinics.map((c,i)=>
     `<div class="row2" style="margin-top:8px">
-       <input type="text" value="${c.name}" data-ci="${i}" data-f="name" placeholder="نام کلینیک">
+       <input type="text" value="${escAttr(c.name)}" data-ci="${i}" data-f="name" placeholder="نام کلینیک">
        <input type="number" value="${c.commission}" data-ci="${i}" data-f="commission" placeholder="درصد کلینیک" min="0" max="100">
      </div>`).join('');
 }
@@ -2871,8 +2930,8 @@ function populateClientFieldsFromPhone(phone, autoCreate){
     if(picker){
       picker.innerHTML = matches.map(c=>`
         <div class="suggestion-item" onclick="chooseFamilyMember('${c.code}')">
-          <span class="s-name">${c.name||'(بدون نام)'}</span>
-          <span class="s-meta">${c.code}</span>
+          <span class="s-name">${escHtml(c.name||'(بدون نام)')}</span>
+          <span class="s-meta">${escHtml(c.code)}</span>
         </div>
       `).join('') + `<div class="suggestion-item" onclick="createNewFamilyMember('${phone}')"><span class="s-name">✍️ مراجع جدید با همین شماره</span></div>`;
       picker.classList.add('show');
@@ -2936,8 +2995,8 @@ document.getElementById('fName').addEventListener('input', function(){
   if(!matches.length){ wrap.classList.remove('show'); wrap.innerHTML=''; return; }
   wrap.innerHTML = matches.map(c=>`
     <div class="suggestion-item" onclick="selectClientSuggestion('${c.code}')">
-      <span class="s-name">${c.name}</span>
-      <span class="s-meta">${c.phone} · ${c.code}</span>
+      <span class="s-name">${escHtml(c.name)}</span>
+      <span class="s-meta">${escHtml(c.phone)} · ${escHtml(c.code)}</span>
     </div>
   `).join('');
   wrap.classList.add('show');
@@ -3175,18 +3234,18 @@ function renderList(){
       return `
       <div class="appt ${conflict?'conflict':''}">
         <div class="appt-top">
-          <div class="appt-name">${a.name} ${a.done?'✅':''}</div>
+          <div class="appt-name">${escHtml(a.name)} ${a.done?'✅':''}</div>
           <div class="appt-time">${a.time}</div>
         </div>
         <div class="appt-meta">
-          <span>🆔 ${a.code}</span>
-          <span>🏥 ${a.clinic}</span>
+          <span>🆔 ${escHtml(a.code)}</span>
+          <span>🏥 ${escHtml(a.clinic)}</span>
           ${therapistChip(a)}
           <span>📅 ${formatFaDate(a.date)} (${weekdayName(a.date)})</span>
           <span>⏱ ${a.dur} دقیقه</span>
           ${a.fee? `<span>💰 ${Number(a.fee).toLocaleString('fa-IR')} تومان</span>`:''}
         </div>
-        ${a.note? `<div class="appt-meta"><span>📝 ${a.note}</span></div>`:''}
+        ${a.note? `<div class="appt-meta"><span>📝 ${escHtml(a.note)}</span></div>`:''}
         <div class="appt-actions">
           <button onclick="editAppt('${a.id}')">✏️ ویرایش</button>
           <button class="tg" onclick="sendTelegramReminder('${a.id}')">تلگرام به خودم</button>
@@ -3213,10 +3272,10 @@ function renderList(){
         return `<tr style="cursor:pointer;${conflict?'background:#fff8f7':''}" onclick="editAppt('${a.id}')">
           <td>${formatFaDate(a.date)}</td>
           <td>${a.time}</td>
-          <td>${a.name}</td>
-          <td>${a.code}</td>
-          <td>${a.clinic}</td>
-          <td>${a.therapist||'—'}</td>
+          <td>${escHtml(a.name)}</td>
+          <td>${escHtml(a.code)}</td>
+          <td>${escHtml(a.clinic)}</td>
+          <td>${escHtml(a.therapist||'—')}</td>
           <td>${a.fee? Number(a.fee).toLocaleString('fa-IR'):'—'}</td>
           <td>${a.done?'✅':'—'}</td>
         </tr>`;
@@ -3789,7 +3848,7 @@ function renderTreatmentReport(){
       <div><b>کلینیک:</b> ${clinicLabel}</div>
     </div>
     <div class="tr-meta-row" style="border-bottom:none;">
-      <div><b>نام مراجع:</b> ${data.clientName}</div>
+      <div><b>نام مراجع:</b> ${escHtml(data.clientName)}</div>
       <div><b>تعداد جلسات:</b> ${faDigits(data.notes.length)}</div>
     </div>
     ${treatmentScreeningsHtml(data.screenings)}
@@ -3804,7 +3863,7 @@ function buildTreatmentPagesHtml(data, pageStyle, printDate, startIndex){
          <h1>گزارش روند درمان</h1>
          <div class="tr-sub">تاریخ چاپ: ${printDate}</div>
          <div class="tr-meta-row"><div><b>نام درمانگر:</b> ${data.therapistName}</div></div>
-         <div class="tr-meta-row" style="border-bottom:none;"><div><b>نام مراجع:</b> ${data.clientName}</div></div>
+         <div class="tr-meta-row" style="border-bottom:none;"><div><b>نام مراجع:</b> ${escHtml(data.clientName)}</div></div>
          ${treatmentScreeningsHtml(data.screenings)}
          ${treatmentTableHtml([])}
        </div>`,
@@ -3816,11 +3875,11 @@ function buildTreatmentPagesHtml(data, pageStyle, printDate, startIndex){
       <h1>گزارش روند درمان</h1>
       <div class="tr-sub">تاریخ چاپ: ${printDate}</div>
       <div class="tr-meta-row">
-        <div><b>نام درمانگر:</b> ${data.therapistByClinic[clinic]}</div>
-        <div><b>کلینیک:</b> ${clinic}</div>
+        <div><b>نام درمانگر:</b> ${escHtml(data.therapistByClinic[clinic])}</div>
+        <div><b>کلینیک:</b> ${escHtml(clinic)}</div>
       </div>
       <div class="tr-meta-row" style="border-bottom:none;">
-        <div><b>نام مراجع:</b> ${data.clientName}</div>
+        <div><b>نام مراجع:</b> ${escHtml(data.clientName)}</div>
         <div><b>تعداد جلسات:</b> ${faDigits(data.byClinic[clinic].length)}</div>
       </div>
       ${i===0 ? treatmentScreeningsHtml(data.screenings) : ''}
@@ -3978,7 +4037,7 @@ function renderReport(){
     const g = byClinic[name].gross;
     const share = g*comm/100;
     const net = g-share;
-    return `<tr><td>${name}</td><td>${faDigits(comm)}٪</td><td>${faDigits(byClinic[name].count)}</td><td>${g.toLocaleString('fa-IR')}</td><td>${Math.round(share).toLocaleString('fa-IR')}</td><td>${Math.round(net).toLocaleString('fa-IR')}</td></tr>`;
+    return `<tr><td>${escHtml(name)}</td><td>${faDigits(comm)}٪</td><td>${faDigits(byClinic[name].count)}</td><td>${g.toLocaleString('fa-IR')}</td><td>${Math.round(share).toLocaleString('fa-IR')}</td><td>${Math.round(net).toLocaleString('fa-IR')}</td></tr>`;
   }).join('') || '<tr><td colspan="6" style="padding:16px;color:#93a09e">داده‌ای موجود نیست</td></tr>';
 
   /* per-therapist breakdown (net = after the clinic's commission) */
@@ -4005,7 +4064,7 @@ function renderReport(){
     .map(a=>{
       const fee = Number(a.fee||0);
       const net = fee - (fee*getClinicCommission(a.clinic)/100);
-      return `<tr><td>${formatFaDate(a.date)}</td><td>${a.name}</td><td>${a.clinic}</td><td>${a.therapist||'—'}</td><td>${fee.toLocaleString('fa-IR')}</td><td>${Math.round(net).toLocaleString('fa-IR')}</td></tr>`;
+      return `<tr><td>${formatFaDate(a.date)}</td><td>${escHtml(a.name)}</td><td>${escHtml(a.clinic)}</td><td>${escHtml(a.therapist||'—')}</td><td>${fee.toLocaleString('fa-IR')}</td><td>${Math.round(net).toLocaleString('fa-IR')}</td></tr>`;
     })
     .join('') || '<tr><td colspan="6" style="padding:16px;color:#93a09e">داده‌ای موجود نیست</td></tr>';
 }
@@ -4056,7 +4115,7 @@ function renderSettlementList(clinic){
         ${s.method? `<span>💳 ${s.method}</span>`:''}
         ${s.trackingCode? `<span>🔖 کد پیگیری: ${s.trackingCode}</span>`:''}
       </div>
-      ${s.note? `<div class="appt-meta"><span>📝 ${s.note}</span></div>`:''}
+      ${s.note? `<div class="appt-meta"><span>📝 ${escHtml(s.note)}</span></div>`:''}
       <div class="appt-actions">
         <button class="del" onclick="deleteSettlement('${s.id}')">حذف</button>
       </div>
@@ -4696,7 +4755,7 @@ function renderClientHistoryList(){
     <div class="history-item">
       <div class="h-date">${formatFaDate(s.date)}</div>
       <div class="h-row">
-        ${s.diagnosis? `<span>🩺 ${s.diagnosis}</span>`:''}
+        ${s.diagnosis? `<span>🩺 ${escHtml(s.diagnosis)}</span>`:''}
         <span>📈 پیشرفت: ${progressText(s)}</span>
         ${noteHasForm(s) ? '' : `<span>😊 رضایت مراجع: ${satStars(s.clientSat)}</span><span>🧑‍⚕️ رضایت درمانگر: ${satStars(s.therapistSat)}</span>`}
         ${noteTherapist(s) ? `<span>👨‍⚕️ ${escHtml(noteTherapist(s))}</span>` : ''}
@@ -4966,7 +5025,7 @@ function rowToScreening(r){
   let answers = r.answers;
   if(typeof answers==='string'){ try{ answers = JSON.parse(answers); }catch(e){ answers = []; } }
   const n = v=> (v===null || v===undefined || v==='') ? null : Number(v);
-  return { id:r.id, platform:r.platform||'', chatId:String(r.chat_id||''), name:r.name||'', phone:String(r.phone||''), clientCode:r.client_code||'',
+  return { id:r.id, platform:r.platform||'', chatId:String(r.chat_id||''), name:safeText(r.name||''), phone:safeText(r.phone||''), clientCode:r.client_code||'',
            instrument:r.instrument, answers:Array.isArray(answers)?answers:[], total:Number(r.total)||0, severity:r.severity||'',
            item9:n(r.item9), difficulty:n(r.difficulty), urgent:!!r.urgent, status:r.status||'new', created:r.created_at||'' };
 }
@@ -5043,7 +5102,7 @@ function scrLocalDate(iso){
 }
 function scrAnswerLine(s){
   const info = scrInfo(s.instrument);
-  return `${info.title}: ${scrScoreText(info, s.total)}${s.severity ? ' ('+s.severity+')' : ''}`;
+  return `${escHtml(info.title)}: ${scrScoreText(info, s.total)}${s.severity ? ' ('+s.severity+')' : ''}`;
 }
 function updateScreeningBadge(){
   const el = document.getElementById('scrBadge'); if(!el) return;
@@ -5092,7 +5151,7 @@ function scrCardHtml(g, mine){
       const info = scrInfo(s.instrument);
       const ans = s.answers.map((v,i)=>`<div style="${((info.urgentItems||[]).includes(i) && v>0)?'color:#b71c1c;font-weight:700':''}">${faDigits(i+1)}. ${escHtml(info.items[i]||'سؤال '+faDigits(i+1))} — <b>${escHtml(scrScaleLabel(s.instrument, v))}</b></div>`).join('');
       return `<div style="margin:8px 0;padding:8px;border-radius:10px;background:#f6f8f7">
-        <div style="color:${scrColor(s.instrument,s.total)};font-weight:700">${info.title}${info.fa?' ('+info.fa+')':''}: ${scrScoreText(info, s.total)} — ${escHtml(s.severity)}</div>
+        <div style="color:${scrColor(s.instrument,s.total)};font-weight:700">${escHtml(info.title)}${info.fa?' ('+info.fa+')':''}: ${scrScoreText(info, s.total)} — ${escHtml(s.severity)}</div>
         ${s.difficulty!==null ? `<div class="hint">اختلال عملکرد گزارش‌شده: ${escHtml(scrDiffLabel(s))}</div>` : ''}
         <details style="margin-top:4px"><summary style="cursor:pointer;font-size:12px;color:#5c6c6a">مشاهدهٔ پاسخ‌ها</summary><div style="font-size:12px;line-height:1.9;margin-top:4px">${ans}</div></details>
       </div>`;
@@ -5182,7 +5241,7 @@ function treatmentScreeningsHtml(list){
   if(!list || !list.length) return '';
   const rows = list.map(s=>{
     const dt = scrLocalDate(s.created), info = scrInfo(s.instrument);
-    return `<tr><td>${formatFaDate(dt.date)}</td><td>${info.title}${info.fa?' ('+info.fa+')':''}</td><td style="font-weight:700;color:${scrColor(s.instrument,s.total)}">${info.max!=null ? faDigits(s.total)+' / '+faDigits(info.max) : faDigits(s.total)}</td><td>${escHtml(s.severity)}</td>
+    return `<tr><td>${formatFaDate(dt.date)}</td><td>${escHtml(info.title)}${info.fa?' ('+info.fa+')':''}</td><td style="font-weight:700;color:${scrColor(s.instrument,s.total)}">${info.max!=null ? faDigits(s.total)+' / '+faDigits(info.max) : faDigits(s.total)}</td><td>${escHtml(s.severity)}</td>
       <td>${(s.item9!==null && s.item9!==undefined) ? (s.item9>0 ? '⚠️ ' : '')+escHtml(scrScaleLabel(s.instrument, s.item9)) : (s.urgent ? '⚠️ مثبت' : '—')}</td><td>${s.difficulty!==null ? escHtml(scrDiffLabel(s)) : '—'}</td></tr>`;
   }).join('');
   return `<div class="tn-rep-sec" style="border-right-color:#8e24aa;margin-top:10px">
@@ -5708,6 +5767,8 @@ if(gcalClientId){
 }
 initNoteFormStatic();
 scrRenderDefsLine();
+sanitizeLoadedData();
+attachPwToggles(document);
 initSupabase();
 if(currentUser){
   document.body.classList.remove('locked');
