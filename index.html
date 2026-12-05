@@ -1082,7 +1082,10 @@ body.locked #loginOverlay{display:flex;}
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- کتابخانهٔ Supabase: ۱) فایل محلی supabase.js کنار index.html (اختیاری، امن‌ترین) ← ۲) نسخهٔ ثابت از CDN ← ۳) فقط در اضطرار نسخهٔ شناور -->
+<script src="supabase.js"></script>
+<script>window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.3"><\/script>');</script>
+<script>if(!window.supabase){ console.warn('supabase-js: نسخهٔ ثابت بارگذاری نشد؛ نسخهٔ شناور استفاده می‌شود'); document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>'); }</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
@@ -1879,6 +1882,39 @@ async function pullSettingsRows(){
   fillClinicSelects();
   renderUsersList();
 }
+
+const APP_VERSION = '2026-11-27.1';   // با هر نسخهٔ تازهٔ فایل عوض می‌شود؛ اپ با آن تشخیص می‌دهد نسخهٔ جدیدی منتشر شده
+let updateBannerShown = false, lastUpdateCheck = 0;
+async function checkForUpdate(opts){
+  opts = opts || {};
+  if(updateBannerShown) return;
+  if(!opts.force){
+    if(!/^https?:$/.test(location.protocol)) return;                       // فقط وقتی از سایت اجرا می‌شود
+    if(Date.now() - lastUpdateCheck < 10*60*1000) return;
+  }
+  lastUpdateCheck = Date.now();
+  try{
+    const res = await fetch(opts.url || location.href.split('#')[0], { cache:'no-store' });
+    if(!res.ok) return;
+    const m = (await res.text()).match(/const APP_VERSION = '([^']+)'/);
+    if(m && m[1] !== APP_VERSION) showUpdateBanner();
+  }catch(e){}
+}
+function showUpdateBanner(){
+  if(updateBannerShown) return;
+  updateBannerShown = true;
+  const d = document.createElement('div'); d.id = 'updateBanner'; d.setAttribute('role','status');
+  d.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:10000;background:var(--teal-dark);color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:14px';
+  d.innerHTML = '<span style="flex:1">🔄 نسخهٔ جدید برنامه آماده است</span>'
+    + '<button type="button" id="updateNow" style="background:#fff;color:var(--teal-dark);border:none;border-radius:10px;padding:6px 12px;font-weight:700;font-family:inherit;cursor:pointer">به‌روزرسانی</button>'
+    + '<button type="button" id="updateLater" style="background:none;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:6px 10px;font-family:inherit;cursor:pointer">بعداً</button>';
+  document.body.appendChild(d);
+  document.getElementById('updateNow').onclick = ()=>location.reload();
+  document.getElementById('updateLater').onclick = ()=>d.remove();
+}
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkForUpdate(); });
+setInterval(()=>checkForUpdate(), 60*60*1000);
+setTimeout(()=>checkForUpdate(), 8000);
 
 /* ================= ورود امن (Supabase Auth) =================
    • وقتی برنامه به Supabase وصل است (AUTH_MODE)، ورود فقط با حساب Supabase انجام می‌شود (رمز در سرور هش می‌شود).
