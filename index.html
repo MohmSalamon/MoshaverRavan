@@ -826,6 +826,8 @@ body.locked #loginOverlay{display:flex;}
         <div id="myAccountText" style="font-size:12.5px;color:var(--muted);flex:1;min-width:0;line-height:1.7"></div>
         <button class="btn small" id="myAccountPwBtn" style="width:auto;margin:0;padding:5px 12px;font-size:12.5px;white-space:nowrap" onclick="openChangePw()">🔑 تغییر رمز</button>
       </div>
+      <div id="installRow" style="display:none;margin-top:8px"><button type="button" class="btn small" id="installBtn" style="width:auto;margin:0;padding:6px 12px;font-size:12.5px" onclick="installApp()">📲 نصب روی گوشی (بدون نوار آدرس)</button></div>
+      <div id="installHint" class="hint" style="display:none;margin:8px 0 0;font-size:11.5px;line-height:1.8">اگر بالای صفحه نوار آدرس مرورگر دیده می‌شود: این آدرس را در <b>Chrome</b> (نه داخل تلگرام یا بله) باز کنید ← منوی ⋮ ← «Install app» (یا «Add to Home screen») ← از آیکون روی صفحهٔ اصلی گوشی وارد شوید.</div>
       <div style="margin-top:8px;font-size:13px;font-weight:700">🎨 تم رنگی <span style="font-weight:400;font-size:11.5px;color:var(--muted)">(فقط روی همین گوشی)</span></div>
       <div class="theme-grid" id="themeGrid"></div>
     </div>
@@ -1975,7 +1977,26 @@ function setLoginBusy(on){
   const b = document.querySelector('.login-actions .btn:not(.ghost)');
   if(b){ b.disabled = !!on; b.textContent = on ? '⏳ در حال ورود…' : 'ورود'; }
 }
+/* نصب به‌صورت اپ (PWA): بدون نوار آدرس مرورگر، با آیکون روی صفحهٔ اصلی گوشی */
+let deferredInstall = null, justInstalled = false;
+function isStandaloneApp(){
+  try{ return window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: minimal-ui)').matches || window.navigator.standalone === true; }catch(e){ return false; }
+}
+function updateInstallUi(){
+  const row = document.getElementById('installRow'), hint = document.getElementById('installHint');
+  const standalone = isStandaloneApp(), online = /^https?:$/.test(location.protocol);
+  if(row) row.style.display = (!standalone && deferredInstall) ? '' : 'none';
+  if(hint) hint.style.display = (!standalone && !deferredInstall && online && !justInstalled) ? '' : 'none';
+}
+async function installApp(){
+  if(!deferredInstall) return;
+  try{ deferredInstall.prompt(); await deferredInstall.userChoice; }catch(e){}
+  deferredInstall = null; updateInstallUi();
+}
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredInstall = e; updateInstallUi(); });
+window.addEventListener('appinstalled', ()=>{ deferredInstall = null; justInstalled = true; updateInstallUi(); toast('✅ برنامه نصب شد؛ از آیکون روی صفحهٔ اصلی گوشی باز کنید'); });
 function updateAccountUi(){
+  updateInstallUi();
   const secure = !!(AUTH_MODE && currentUser);
   const btn = document.getElementById('changePwBtn'), badge = document.getElementById('modeBadge');
   const txt = document.getElementById('myAccountText'), cardBtn = document.getElementById('myAccountPwBtn');
