@@ -1,6 +1,3 @@
-
-manifest.json
-۱۰۰٪
 {
   "name": "نوبت‌دهی کلینیک مشاوره",
   "short_name": "نوبت‌دهی",
@@ -46,4 +43,3 @@ manifest.json
   ],
   "prefer_related_applications": false
 }
-در حال نمایش manifest.json.
